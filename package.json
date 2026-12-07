@@ -1,0 +1,16 @@
+{
+  "name": "clinica-recomeco",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Protótipo navegável da Clínica Recomeço | Pós-Alta (dados sintéticos)",
+  "type": "module",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "check": "node scripts/build.mjs --check",
+    "dev": "node scripts/serve.mjs",
+    "start": "node scripts/serve.mjs"
+  }
+}

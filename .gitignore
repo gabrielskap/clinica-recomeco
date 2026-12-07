@@ -1,2 +1,5 @@
 /tmp/
 .DS_Store
+node_modules/
+_site/
+.claude/settings.local.json
