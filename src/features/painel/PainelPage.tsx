@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react';
-import { CalendarDays, CalendarPlus, ClipboardList, HandCoins, Package, Receipt, Wallet, CheckCircle2 } from 'lucide-react';
+import { CalendarDays, CalendarPlus, CheckCircle2, ChevronRight, ClipboardList, HandCoins, Package, Receipt, Wallet } from 'lucide-react';
 import { useS } from '@/store';
 import { ESP, ORIG } from '@/data/constants';
-import { can, cobSt, firstName, isProf, linkSt, me, pac, perfil, seesPac, today, usr, vendaSt } from '@/domain/core';
+import { can, cobSt, firstName, isProf, linkSt, me, pac, seesPac, today, usr, vendaSt } from '@/domain/core';
 import { brl, fd, fdLong, fdt } from '@/domain/dates';
 import { Button, Card, CardHeader, EmptyState, LinkButton, StatCard } from '@/components/ui';
 import { PageHeader } from '@/components/layout/PageHeader';
@@ -22,37 +22,89 @@ export function PainelPage() {
   const linksVis = s.links.filter((l) => seesPac(s, l.paciente));
   const preResp = linksVis.filter((l) => linkSt(s, l) === 'ativo').length;
   const preRev = linksVis.filter((l) => l.status === 'respondido' && l.revisao?.status === 'aguardando').length;
+  const podeVerPacotes = can(s, 'pacotes');
   const pacAtivos = s.vendas.filter((v) => vendaSt(s, v) === 'ativo' && seesPac(s, v.paciente)).length;
   const cobPend = s.cobrancas.filter((c) => ['pendente', 'vencido'].includes(cobSt(s, c)));
   const repPend = s.repasses.filter((r) => r.status === 'apagar');
   const meusRep = s.repasses.filter((r) => r.prof === u.id && r.status === 'apagar');
 
   const cards: ReactNode[] = [];
-  if (can(s, 'agenda'))
+  if (can(s, 'agenda')) {
+    const concluidas = agHoje.filter((a) => a.status === 'concluido').length;
     cards.push(
       <StatCard
         key="ag"
-        label={`Consultas de hoje${prof ? ' (minhas)' : ''}`}
+        density="compact"
+        label={prof ? 'Minhas consultas hoje' : 'Consultas de hoje'}
         value={agHoje.length}
-        hint={`${agHoje.filter((a) => a.status === 'concluido').length} concluída(s) · abrir agenda do dia`}
+        hint={`${concluidas} ${concluidas === 1 ? 'concluída' : 'concluídas'}`}
         to={`/agenda?data=${hj}&visao=dia${prof ? `&prof=${u.id}` : ''}`}
         icon={<CalendarDays />}
       />,
     );
+  }
   if (can(s, 'pacientes') || can(s, 'clinico'))
     cards.push(
-      <StatCard key="pre" label="Pré-consultas pendentes" value={preResp + preRev} hint={`${preResp} aguardando resposta · ${preRev} aguardando revisão`} to="/preconsultas?pre=pendentes" icon={<ClipboardList />} tone="warning" />,
+      <StatCard
+        key="pre"
+        density="compact"
+        label="Pré-consultas pendentes"
+        value={preResp + preRev}
+        hint={`${preResp} sem resposta · ${preRev} para revisar`}
+        to="/preconsultas?pre=pendentes"
+        icon={<ClipboardList />}
+        tone="warning"
+      />,
     );
-  if (can(s, 'pacotes') || can(s, 'pacientes'))
-    cards.push(<StatCard key="pk" label="Pacotes ativos" value={pacAtivos} hint="abrir vendas filtradas por “Ativo”" to={can(s, 'pacotes') ? '/pacotes?aba=vendas&venda=ativo' : undefined} icon={<Package />} tone="success" />);
+  if (podeVerPacotes || can(s, 'pacientes'))
+    cards.push(
+      <StatCard
+        key="pk"
+        density="compact"
+        label="Pacotes ativos"
+        value={pacAtivos}
+        hint={podeVerPacotes ? 'Ver vendas ativas' : undefined}
+        to={podeVerPacotes ? '/pacotes?aba=vendas&venda=ativo' : undefined}
+        icon={<Package />}
+        tone="success"
+      />,
+    );
   if (can(s, 'financeiro')) {
     cards.push(
-      <StatCard key="rec" label="Recebimentos pendentes" value={brl(cobPend.reduce((t, c) => t + c.valor, 0))} hint={`${cobPend.length} cobrança(s) pendente(s) ou vencida(s)`} to="/financeiro?aba=rec&cob=aberto" icon={<Receipt />} tone="info" />,
+      <StatCard
+        key="rec"
+        density="compact"
+        label="Recebimentos pendentes"
+        value={brl(cobPend.reduce((t, c) => t + c.valor, 0))}
+        hint={`${cobPend.length} em aberto ou em atraso`}
+        to="/financeiro?aba=rec&cob=aberto"
+        icon={<Receipt />}
+        tone="info"
+      />,
     );
-    cards.push(<StatCard key="rep" label="Repasses pendentes" value={brl(repPend.reduce((t, r) => t + r.valor, 0))} hint={`${repPend.length} repasse(s) a pagar`} to="/financeiro?aba=rep&rep=apagar" icon={<HandCoins />} tone="warning" />);
+    cards.push(
+      <StatCard
+        key="rep"
+        density="compact"
+        label="Repasses pendentes"
+        value={brl(repPend.reduce((t, r) => t + r.valor, 0))}
+        hint={`${repPend.length} a pagar`}
+        to="/financeiro?aba=rep&rep=apagar"
+        icon={<HandCoins />}
+        tone="warning"
+      />,
+    );
   } else if (u.repasse > 0)
     cards.push(
-      <StatCard key="meu" label="Meus repasses a receber" value={brl(meusRep.reduce((t, r) => t + r.valor, 0))} hint={`${meusRep.length} sessão(ões) concluída(s) · ${brl(u.repasse)} por sessão`} icon={<Wallet />} tone="success" />,
+      <StatCard
+        key="meu"
+        density="compact"
+        label="Meus repasses a receber"
+        value={brl(meusRep.reduce((t, r) => t + r.valor, 0))}
+        hint={`${meusRep.length} ${meusRep.length === 1 ? 'sessão concluída' : 'sessões concluídas'} · ${brl(u.repasse)} por sessão`}
+        icon={<Wallet />}
+        tone="success"
+      />,
     );
 
   const t: Tarefa[] = [];
@@ -89,12 +141,13 @@ export function PainelPage() {
   return (
     <>
       <PageHeader
-        title={`Olá, ${firstName(u.nome)}`}
+        title={<span className="text-[30px] sm:text-[34px]">Olá, {firstName(u.nome)}</span>}
         docTitle="Painel"
         description={
-          <>
-            {perfil(s).nome} · {fdLong(hj)} · indicadores calculados sobre os registros atuais
-          </>
+          <time dateTime={hj} className="inline-flex items-center gap-2">
+            <CalendarDays className="size-4 shrink-0" aria-hidden="true" />
+            {fdLong(hj)}
+          </time>
         }
         actions={
           can(s, 'agenda', 'e') && (
@@ -104,26 +157,30 @@ export function PainelPage() {
           )
         }
       />
-      <section aria-label="Indicadores" className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-[repeat(auto-fit,minmax(200px,1fr))]">
-        {cards}
-      </section>
-      <div className="grid gap-5 xl:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
-        <Card>
+      {cards.length > 0 && (
+        <section aria-label="Indicadores" className="mb-5 flex flex-wrap gap-3 sm:mb-6">
+          {cards}
+        </section>
+      )}
+      <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,2.1fr)_minmax(18rem,1fr)]">
+        <Card className="@container" aria-labelledby="painel-agenda">
           <CardHeader
+            id="painel-agenda"
             title="Agenda do dia"
-            description={fdLong(hj)}
+            density="compact"
             actions={
               can(s, 'agenda') && (
-                <LinkButton size="sm" variant="ghost" to="/agenda">
+                <LinkButton size="sm" variant="ghost" to="/agenda" className="max-sm:px-0">
                   Ver agenda completa
+                  <ChevronRight className="max-sm:hidden" aria-hidden="true" />
                 </LinkButton>
               )
             }
           />
           {agHoje.length ? (
-            <ul className="divide-y divide-line px-2">
+            <ul className="divide-y divide-line">
               {agHoje.map((a) => (
-                <AgLine key={a.id} a={a} />
+                <AgLine key={a.id} a={a} variant="painel" />
               ))}
             </ul>
           ) : (
@@ -132,24 +189,33 @@ export function PainelPage() {
             </EmptyState>
           )}
         </Card>
-        <Card>
-          <CardHeader title="Tarefas" description={tarefas.length ? `${t.length} pendente(s)` : undefined} />
+        <Card aria-labelledby="painel-tarefas">
+          <CardHeader
+            id="painel-tarefas"
+            title="Tarefas"
+            density="compact"
+            actions={tarefas.length > 0 && (
+              <span className="rounded-full bg-surface-2 px-2.5 py-1 text-xs font-bold text-muted">
+                {t.length} {t.length === 1 ? 'pendência' : 'pendências'}
+              </span>
+            )}
+          />
           {tarefas.length ? (
             <ul className="divide-y divide-line">
               {tarefas.map((x, i) => (
-                <li key={i} className="flex flex-wrap items-center justify-between gap-3 px-5 py-3">
+                <li key={i} className="flex items-start justify-between gap-2 px-4 py-4 sm:gap-3 sm:px-5">
                   <div className="min-w-0 flex-1">
-                    <p className="font-bold">{x.titulo}</p>
-                    <p className="text-[13px] text-muted">{x.sub}</p>
+                    <p className="font-bold leading-snug wrap-anywhere">{x.titulo}</p>
+                    <p className="mt-1 text-sm leading-5 text-muted wrap-anywhere">{x.sub}</p>
                   </div>
-                  <LinkButton size="sm" to={x.to} aria-label={`${x.cta}: ${x.titulo}`}>
+                  <LinkButton size="sm" variant="ghost" className="shrink-0" to={x.to} aria-label={`${x.cta}: ${x.titulo}`}>
                     {x.cta}
                   </LinkButton>
                 </li>
               ))}
             </ul>
           ) : (
-            <EmptyState className="m-5" icon={<CheckCircle2 />} title="Nada pendente para este perfil. Bom trabalho!" />
+            <EmptyState className="m-5" icon={<CheckCircle2 />} title="Nenhuma tarefa pendente." />
           )}
         </Card>
       </div>

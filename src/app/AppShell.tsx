@@ -1,5 +1,5 @@
-import { useEffect, useRef, type ReactNode } from 'react';
-import { NavLink, Outlet, useLocation, useNavigate } from 'react-router';
+import { useEffect, useId, useRef, type ReactNode } from 'react';
+import { NavLink, Outlet, useLocation, useMatch, useNavigate } from 'react-router';
 import { DropdownMenu } from 'radix-ui';
 import { Check, ChevronDown, ListChecks, LogOut, Menu, RotateCcw } from 'lucide-react';
 import { useDemo, useS, act, getS } from '@/store';
@@ -151,13 +151,13 @@ export function ProfileMenu({ compact }: { compact?: boolean }) {
   );
 }
 
-export function Topbar({ external, onMenu }: { external?: boolean; onMenu?: () => void }) {
+export function Topbar({ external, onMenu, painel = false }: { external?: boolean; onMenu?: () => void; painel?: boolean }) {
   const s = useS();
   const setUI = useUI((x) => x.set);
   const { reset } = useDemoActions();
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/85">
-      <div className="flex h-16 items-center gap-2 px-3 sm:gap-3 sm:px-5">
+    <header className="sticky top-0 z-40 h-16 border-b border-line bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/85">
+      <div className="flex h-full items-center gap-2 px-3 sm:gap-3 sm:px-5">
         {!external && onMenu && (
           <IconButton label="Abrir menu de navegação" onClick={onMenu} className="text-ink lg:hidden" variant="ghost">
             <Menu className="!size-5" />
@@ -167,12 +167,21 @@ export function Topbar({ external, onMenu }: { external?: boolean; onMenu?: () =
         <span className="ml-1 hidden sm:block">
           <Badge tone="warning">Ambiente de demonstração</Badge>
         </span>
-        <span className="ml-2 hidden text-sm text-muted xl:inline" title="Data-base da demonstração">
-          Hoje: {fdLongSafe(s.baseDate)}
-        </span>
+        {!painel && (
+          <span className="ml-2 hidden text-sm text-muted xl:inline" title="Data-base da demonstração">
+            Hoje: {fdLongSafe(s.baseDate)}
+          </span>
+        )}
         <span className="flex-1" />
-        <Button size="sm" variant="soft" icon={<ListChecks />} onClick={() => setUI({ scriptOpen: true })} aria-haspopup="dialog" className="max-sm:w-9 max-sm:px-0 max-sm:pointer-coarse:w-11">
-          <span className="max-sm:sr-only">Roteiro da demonstração</span>
+        <Button
+          size="sm"
+          variant="soft"
+          icon={<ListChecks />}
+          onClick={() => setUI({ scriptOpen: true })}
+          aria-haspopup="dialog"
+          className={external ? 'max-sm:w-9 max-sm:px-0 max-sm:pointer-coarse:w-11' : 'max-lg:w-9 max-lg:px-0 max-lg:pointer-coarse:w-11'}
+        >
+          <span className={external ? 'max-sm:sr-only' : 'max-lg:sr-only'}>Roteiro da demonstração</span>
         </Button>
         <span className="hidden md:block">
           <IconButton label="Restaurar demonstração" size="sm" variant="ghost" className="text-muted" onClick={reset}>
@@ -189,18 +198,20 @@ function SideNav({ onNavigate }: { onNavigate?: () => void }) {
   const s = useS();
   const u = me(s);
   const { reset } = useDemoActions();
+  const navId = useId();
   return (
     <nav aria-label="Navegação principal" className="flex h-full flex-col">
-      <div className="flex-1 space-y-5 overflow-y-auto px-3 py-4">
+      <div className="min-h-0 flex-1 space-y-6 overflow-y-auto overscroll-contain px-4 py-6">
         {NAV.map((g) => {
           const items = g.items.filter((i) => can(s, i.mod));
           if (!items.length) return null;
+          const groupId = `${navId}-${g.group}`;
           return (
             <div key={g.group}>
-              <p className="px-3 pb-1.5 text-[12px] font-bold tracking-wide text-muted uppercase" id={`grp-${g.group}`}>
+              <p className="px-3 pb-2 text-xs font-bold tracking-wider text-muted uppercase" id={groupId}>
                 {g.group}
               </p>
-              <ul aria-labelledby={`grp-${g.group}`} className="space-y-0.5">
+              <ul aria-labelledby={groupId} className="space-y-0.5">
                 {items.map((i) => (
                   <li key={i.to}>
                     <NavLink
@@ -208,12 +219,14 @@ function SideNav({ onNavigate }: { onNavigate?: () => void }) {
                       onClick={onNavigate}
                       className={({ isActive }) =>
                         cn(
-                          'flex min-h-11 items-center gap-3 rounded-lg px-3 text-[15px] no-underline transition-colors',
-                          isActive ? 'bg-primary-soft font-bold text-primary' : 'text-muted hover:bg-surface hover:text-ink',
+                          'relative flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm no-underline transition-colors',
+                          isActive
+                            ? 'bg-primary-soft font-bold text-primary before:absolute before:inset-y-2.5 before:left-0 before:w-0.5 before:rounded-full before:bg-primary'
+                            : 'text-muted hover:bg-surface hover:text-ink',
                         )
                       }
                     >
-                      <i.icon className="size-5 shrink-0" aria-hidden="true" />
+                      <i.icon className="size-[18px] shrink-0" aria-hidden="true" />
                       {i.label}
                     </NavLink>
                   </li>
@@ -224,7 +237,7 @@ function SideNav({ onNavigate }: { onNavigate?: () => void }) {
         })}
         {s.config.saas && u.perfil === 'gestora' && (
           <div>
-            <p className="px-3 pb-1.5 text-[12px] font-bold tracking-wide text-muted uppercase">Opcional</p>
+            <p className="px-3 pb-2 text-xs font-bold tracking-wider text-muted uppercase">Opcional</p>
             <SaasLink onNavigate={onNavigate} />
           </div>
         )}
@@ -250,9 +263,9 @@ function SaasLink({ onNavigate }: { onNavigate?: () => void }) {
         onNavigate?.();
         nav('/saas');
       }}
-      className="flex min-h-11 w-full items-center gap-3 rounded-lg px-3 text-left text-[15px] text-muted hover:bg-surface hover:text-ink"
+      className="flex min-h-11 w-full items-center gap-3 rounded-lg px-3 text-left text-sm text-muted hover:bg-surface hover:text-ink"
     >
-      <SAAS_NAV.icon className="size-5" aria-hidden="true" />
+      <SAAS_NAV.icon className="size-[18px] shrink-0" aria-hidden="true" />
       {SAAS_NAV.label}
     </button>
   );
@@ -261,11 +274,12 @@ function SaasLink({ onNavigate }: { onNavigate?: () => void }) {
 export function AppShell() {
   const menuOpen = useUI((x) => x.menuOpen);
   const setUI = useUI((x) => x.set);
+  const noPainel = useMatch('/painel') !== null;
   return (
     <ShellFrame>
-      <Topbar onMenu={() => setUI({ menuOpen: true })} />
-      <div className="mx-auto flex w-full max-w-[1600px]">
-        <aside className="sticky top-16 hidden h-[calc(100dvh-4rem)] w-64 shrink-0 border-r border-line lg:block">
+      <Topbar onMenu={() => setUI({ menuOpen: true })} painel={noPainel} />
+      <div className="flex min-h-[calc(100dvh-4rem)]">
+        <aside className="sticky top-16 hidden h-[calc(100dvh-4rem)] w-60 shrink-0 border-r border-line bg-white lg:block">
           <SideNav />
         </aside>
         <Sheet open={menuOpen} onOpenChange={(o) => setUI({ menuOpen: o })} title="Menu" side="left" width="max-w-xs">
@@ -273,8 +287,12 @@ export function AppShell() {
             <SideNav onNavigate={() => setUI({ menuOpen: false })} />
           </div>
         </Sheet>
-        <main id="conteudo" tabIndex={-1} className="min-w-0 flex-1 px-4 pt-6 pb-16 sm:px-6 lg:px-10 lg:pt-8 focus:outline-none">
-          <div className="mx-auto max-w-[1280px]">
+        <main
+          id="conteudo"
+          tabIndex={-1}
+          className={cn('min-w-0 flex-1 px-4 pt-6 pb-16 sm:px-6 lg:px-10 lg:pt-8 focus:outline-none', noPainel && 'bg-surface')}
+        >
+          <div className={cn('mx-auto', noPainel ? 'max-w-[1600px]' : 'max-w-[1280px]')}>
             <Outlet />
           </div>
         </main>

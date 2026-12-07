@@ -13,6 +13,17 @@ Protótipo funcional, com **dados 100% fictícios**, de uma clínica online de a
 ## Tecnologia
 React 19, Vite 6, TypeScript, Tailwind CSS 4, Radix UI (modais, abas e menus acessíveis), React Router 7 (rotas com `#`, compatíveis com GitHub Pages), Zustand + Immer (estado persistido), lucide-react (ícones) e a fonte Atkinson Hyperlegible, hospedada no próprio projeto.
 
+## Docker
+
+Ative o modo de contêineres Linux do Docker e execute os comandos abaixo na raiz do projeto.
+
+```sh
+docker build -t clinica-recomeco .
+docker run --rm -p 127.0.0.1:8080:8080 clinica-recomeco
+```
+
+Abra [http://localhost:8080](http://localhost:8080). O build usa o Node.js 22, como no CI. O contêiner final serve os arquivos estáticos na porta 8080 com o NGINX executando como usuário não privilegiado. Os dados da demonstração ficam no navegador.
+
 ## Comandos
 | Comando | O que faz |
 | --- | --- |

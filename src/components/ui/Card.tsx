@@ -16,6 +16,7 @@ export function CardHeader({
   description,
   actions,
   level = 2,
+  density = 'regular',
   className,
   id,
 }: {
@@ -23,12 +24,19 @@ export function CardHeader({
   description?: ReactNode;
   actions?: ReactNode;
   level?: 2 | 3;
+  density?: 'regular' | 'compact';
   className?: string;
   id?: string;
 }) {
   const H = level === 2 ? 'h2' : 'h3';
   return (
-    <div className={cn('flex flex-wrap items-start justify-between gap-3 border-b border-line px-5 py-4', className)}>
+    <div
+      className={cn(
+        'flex flex-wrap justify-between border-b border-line',
+        density === 'compact' ? 'min-h-16 items-center gap-2 px-4 py-3 sm:px-5' : 'items-start gap-3 px-5 py-4',
+        className,
+      )}
+    >
       <div className="min-w-0">
         <H id={id} className={level === 2 ? 'text-lg' : 'text-base'}>
           {title}
@@ -52,6 +60,7 @@ export function StatCard({
   to,
   icon,
   tone = 'primary',
+  density = 'regular',
 }: {
   label: string;
   value: ReactNode;
@@ -59,7 +68,9 @@ export function StatCard({
   to?: string;
   icon?: ReactNode;
   tone?: 'primary' | 'success' | 'warning' | 'danger' | 'info';
+  density?: 'regular' | 'compact';
 }) {
+  const compact = density === 'compact';
   const toneCls = {
     primary: 'bg-primary-soft text-primary',
     success: 'bg-success-soft text-success',
@@ -67,22 +78,51 @@ export function StatCard({
     danger: 'bg-danger-soft text-danger',
     info: 'bg-info-soft text-info',
   }[tone];
+  const labelNode = <span className={cn('text-sm font-bold text-muted', compact && 'block leading-4')}>{label}</span>;
+  const iconNode = icon && (
+    <span
+      className={cn('grid shrink-0 place-items-center rounded-lg', compact ? 'size-7 sm:size-8 [&_svg]:size-4' : 'size-9 [&_svg]:size-5', toneCls)}
+      aria-hidden="true"
+    >
+      {icon}
+    </span>
+  );
+  const valueNode = (
+    <div className={cn('leading-tight font-bold tracking-tight text-ink tabular-nums', compact ? 'min-w-0 text-[26px] wrap-anywhere' : 'mt-2 text-[28px]')}>
+      {value}
+    </div>
+  );
   const inner = (
     <>
-      <div className="flex items-start justify-between gap-3">
-        <span className="text-sm font-bold text-muted">{label}</span>
-        {icon && <span className={cn('grid size-9 shrink-0 place-items-center rounded-lg [&_svg]:size-5', toneCls)} aria-hidden="true">{icon}</span>}
-      </div>
-      <div className="mt-2 text-[28px] leading-tight font-bold tracking-tight text-ink tabular-nums">{value}</div>
+      {compact ? (
+        <>
+          {labelNode}
+          <div className="mt-1.5 flex items-center justify-between gap-2">
+            {valueNode}
+            {iconNode}
+          </div>
+        </>
+      ) : (
+        <>
+          <div className="flex items-start justify-between gap-3">
+            {labelNode}
+            {iconNode}
+          </div>
+          {valueNode}
+        </>
+      )}
       {hint && (
         <div className="mt-1 flex items-center gap-1 text-[13px] text-muted">
           <span>{hint}</span>
-          {to && <ChevronRight className="ml-auto size-4 text-primary" aria-hidden="true" />}
+          {to && <ChevronRight className={cn('ml-auto size-4 text-primary', compact && 'shrink-0')} aria-hidden="true" />}
         </div>
       )}
     </>
   );
-  const cls = 'block rounded-[var(--radius-card)] border border-line bg-white p-5 shadow-[var(--shadow-card)] no-underline text-ink';
+  const cls = cn(
+    'block rounded-[var(--radius-card)] border border-line bg-white text-ink no-underline shadow-[var(--shadow-card)]',
+    compact ? 'min-w-0 flex-[1_1_9.75rem] px-3.5 py-3 sm:px-4' : 'p-5',
+  );
   if (to)
     return (
       <Link to={to} className={cn(cls, 'transition-colors hover:border-primary/40 hover:bg-primary-soft/30 hover:text-ink')}>

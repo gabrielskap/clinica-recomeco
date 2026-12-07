@@ -1,0 +1,17 @@
+.git
+.github
+.claude
+.agents
+.aws
+.codex
+.npmrc
+**/.env
+**/.env.*
+node_modules
+dist
+coverage
+playwright-report
+test-results
+blob-report
+**/*.tsbuildinfo
+**/*.log
