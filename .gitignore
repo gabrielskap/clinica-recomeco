@@ -1,5 +1,8 @@
-/tmp/
-.DS_Store
 node_modules/
-_site/
+dist/
+playwright-report/
+test-results/
+blob-report/
+*.tsbuildinfo
+.DS_Store
 .claude/settings.local.json

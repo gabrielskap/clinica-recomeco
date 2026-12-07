@@ -1,0 +1,235 @@
+@import 'tailwindcss';
+@import '@fontsource/atkinson-hyperlegible/400.css';
+@import '@fontsource/atkinson-hyperlegible/700.css';
+@import '@fontsource/atkinson-hyperlegible/400-italic.css';
+
+/*
+  Sistema de design — Clínica Recomeço | Pós-Alta
+  Tema único claro, fundo branco, azul clínico. Contrastes medidos sobre #FFFFFF.
+*/
+@theme {
+  --font-sans: 'Atkinson Hyperlegible', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: ui-monospace, 'Cascadia Mono', 'Consolas', monospace;
+
+  --color-bg: #ffffff;
+  --color-surface: #f8fafc;
+  --color-surface-2: #f1f5f9;
+  --color-ink: #0f172a; /* 17.9:1 */
+  --color-muted: #475569; /* 7.6:1 */
+  --color-line: #e2e8f0; /* decorativo */
+  --color-line-strong: #7a8699; /* bordas de controles, 3.6:1 */
+
+  --color-primary: #1d4ed8; /* 6.7:1 */
+  --color-primary-hover: #1e40af;
+  --color-primary-soft: #eff6ff;
+  --color-primary-line: #bfdbfe;
+
+  --color-success: #15803d;
+  --color-success-soft: #f0fdf4;
+  --color-warning: #b45309;
+  --color-warning-soft: #fffbeb;
+  --color-danger: #b91c1c;
+  --color-danger-soft: #fef2f2;
+  --color-info: #0369a1;
+  --color-info-soft: #f0f9ff;
+
+  --color-medicina: #1d4ed8;
+  --color-medicina-soft: #eff6ff;
+  --color-fisioterapia: #0f766e;
+  --color-fisioterapia-soft: #f0fdfa;
+  --color-fonoaudiologia: #7c3aed;
+  --color-fonoaudiologia-soft: #f5f3ff;
+
+  --radius-control: 8px;
+  --radius-card: 12px;
+
+  --shadow-card: 0 1px 2px rgb(15 23 42 / 0.04);
+  --shadow-pop: 0 12px 32px rgb(15 23 42 / 0.14), 0 2px 6px rgb(15 23 42 / 0.06);
+
+  --animate-fade-in: fade-in 140ms ease-out;
+  --animate-slide-in: slide-in 180ms ease-out;
+  --animate-pop-in: pop-in 160ms ease-out;
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes slide-in {
+  from { transform: translateX(16px); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+@keyframes pop-in {
+  from { transform: translateY(6px) scale(0.98); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+
+@layer base {
+  :root {
+    color-scheme: light;
+  }
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  html,
+  body {
+    background: var(--color-bg);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: 1.5;
+  }
+  body {
+    overflow-x: clip;
+  }
+  /* Itens de grid podem encolher abaixo do conteúdo (evita rolagem horizontal no celular). */
+  .grid > * {
+    min-width: 0;
+  }
+  h1, h2, h3, h4 {
+    line-height: 1.2;
+    text-wrap: balance;
+    font-weight: 700;
+  }
+  a {
+    color: var(--color-primary);
+    text-underline-offset: 3px;
+  }
+  a:hover {
+    color: var(--color-primary-hover);
+  }
+  ::selection {
+    background: var(--color-primary-line);
+  }
+  /* Foco visível em tudo: anel duplo branco + azul, sempre acima de qualquer fundo. */
+  :focus-visible {
+    outline: 3px solid var(--color-primary);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 2px #fff;
+    border-radius: 4px;
+  }
+  [tabindex='-1']:focus {
+    outline: none;
+    box-shadow: none;
+  }
+  code {
+    font-family: var(--font-mono);
+    font-size: 0.875em;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.001ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.001ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer components {
+  /* Tabelas de dados */
+  .data-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 15px;
+  }
+  .data-table caption {
+    text-align: left;
+  }
+  .data-table th {
+    text-align: left;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--color-muted);
+    background: var(--color-surface);
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--color-line);
+    white-space: nowrap;
+  }
+  .data-table td {
+    padding: 12px;
+    border-bottom: 1px solid var(--color-line);
+    vertical-align: top;
+  }
+  .data-table tbody tr:last-child td {
+    border-bottom: 0;
+  }
+  .data-table tbody tr:hover td {
+    background: #fbfcfe;
+  }
+  .data-table .num {
+    text-align: right;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  /* Celular: linhas viram cartões com rótulos */
+  @media (max-width: 640px) {
+    .data-table.stack thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+    .data-table.stack tr {
+      display: grid;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--color-line);
+    }
+    .data-table.stack td {
+      display: grid;
+      grid-template-columns: 8.5rem minmax(0, 1fr);
+      justify-items: start;
+      gap: 8px;
+      border: 0;
+      padding: 4px 0;
+      text-align: left;
+    }
+    .data-table.stack td::before {
+      content: attr(data-label);
+      color: var(--color-muted);
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .data-table.stack td[data-label='']::before {
+      content: none;
+    }
+    .data-table.stack td[data-label=''] {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* Papel de documento com marca d'água */
+  .doc-paper {
+    position: relative;
+    overflow: hidden;
+    background: #fff;
+    color: #1b1b1b;
+    border: 1px solid var(--color-line);
+    border-radius: 6px;
+    padding: clamp(20px, 4vw, 40px);
+    white-space: pre-wrap;
+    font-size: 15px;
+    line-height: 1.6;
+    box-shadow: var(--shadow-card);
+  }
+  .doc-paper::after {
+    content: 'DEMONSTRAÇÃO · SEM VALIDADE';
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    font-size: clamp(20px, 5vw, 44px);
+    font-weight: 700;
+    color: rgb(185 28 28 / 0.1);
+    transform: rotate(-24deg);
+    pointer-events: none;
+    white-space: nowrap;
+  }
+
+  /* Telas da família: texto maior */
+  .family {
+    font-size: 18px;
+  }
+}
